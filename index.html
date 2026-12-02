@@ -1150,6 +1150,16 @@ if(!S.demoWiped){cleanDemo(S);save()}
 {const _sd=seed();const _have=new Set((S.site&&S.site.portfolio||[]).map(p=>p.id));(_sd.site.portfolio||[]).forEach(p=>{if(!_have.has(p.id))S.site.portfolio.push(p)});const _hv=new Set((S.site.videos||[]).map(v=>v.id));(_sd.site.videos||[]).slice().reverse().forEach(v=>{if(!_hv.has(v.id))(S.site.videos=S.site.videos||[]).unshift(v)});const _hr=new Set((S.site.reviews||[]).map(r=>r.id));(_sd.site.reviews||[]).forEach(r=>{S.site.reviews=S.site.reviews||[];if(!_hr.has(r.id))S.site.reviews.push(r);else if(r.chat){const k=S.site.reviews.findIndex(x=>x.id===r.id);S.site.reviews[k]=r}});}
 let session=null;try{const s=sessionStorage.getItem(KEY+"-s");if(s)session=JSON.parse(s)}catch(e){}
 function setSession(v){session=v;try{v?sessionStorage.setItem(KEY+"-s",JSON.stringify(v)):sessionStorage.removeItem(KEY+"-s")}catch(e){}}
+/* общий вход команды: PIN хранятся на сервере сайта (Hoster.KZ), одинаковы на всех устройствах */
+const TEAM_API=/(^|\.)parametricpro\.kz$/.test(location.hostname)?"/api/team.php":(window.PI_TEAM_API||null);
+async function teamApi(a,body){for(let k=0;k<3;k++){try{const r=await fetch(TEAM_API,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({a,token:session&&session.token||""},body||{}))});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){await new Promise(z=>setTimeout(z,2500));continue}
+ if(j&&j.auth===false&&session&&session.role!=="client"){setSession(null);go("login")}return j}catch(e){await new Promise(z=>setTimeout(z,1500))}}return {ok:false,err:"Нет связи с сервером. Обновите страницу и попробуйте ещё раз."}}
+function teamMerge(list){if(!Array.isArray(list))return;S.users=list.map(su=>{const o=Object.assign({},S.users.find(x=>x.id===su.id)||{},su);delete o.pin;o.name=composeName(o);return o});save()}
+if(TEAM_API){S.users.forEach(u=>delete u.pin);if(session&&session.role!=="client"&&!session.token)setSession(null);
+ if(session&&session.token)teamApi("me").then(j=>{if(j&&j.ok){teamMerge(j.users);if(j.must&&!session.must){session.must=true;setSession(session);showPinForce()}}})}
+function showPinForce(){if(!session||!session.must||!TEAM_API)return;
+ layer.innerHTML='<div class="modal-bg"><div class="modal" style="max-width:440px"><h3 style="font-size:24px;margin-bottom:8px">Придумайте свой PIN</h3><p class="muted">Это первый вход с общим PIN. Задайте личный код из 4–6 цифр — он будет действовать на всех ваших устройствах.</p><div class="field" style="margin-top:16px"><label for="pff-pin">Новый PIN</label><input id="pff-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></div><div class="field"><label for="pff-pin2">Повторите PIN</label><input id="pff-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></div><div id="pff-err"></div><button class="btn" data-act="pinForceSave" style="width:100%;justify-content:center;margin-top:8px">Сохранить и войти</button></div></div>';
+ setTimeout(()=>{const i=document.getElementById("pff-pin");if(i)i.focus()},50)}
 
 /* ================= HELPERS ================= */
 const app=document.getElementById("app"),layer=document.getElementById("layer");
@@ -1216,6 +1226,7 @@ function render(){
  if(route==="login"){renderLogin();return}
  if(!session||!session.role||session.role==="client"||roleRoute(session.role)!==route){renderLogin();return}
  renderPanel(route);
+ if(session.must)showPinForce();
 }
 
 /* ================= CLIENT SITE ================= */
@@ -1762,7 +1773,7 @@ function pAnalyticsOld(){
 function pTeam(){
  const rl={owner:"Владелец",admin:"Сисадмин",smm:"SMM / менеджер",manager:"SMM / менеджер",staff:"Сотрудник"};
  return '<div class="ph"><div><h2>Команда и доступы</h2><p>Кто входит в кабинет и что видит</p></div></div>'+
- '<div class="cardp"><div class="tbl-wrap"><table><thead><tr><th>Имя</th><th>Роль</th><th>PIN</th><th>Договоры</th><th>Объектов</th><th></th></tr></thead><tbody>'+S.users.map(u=>'<tr><td>'+esc(u.name)+'</td><td>'+rl[u.role]+'</td><td>'+(u.role==="owner"&&session.role!=="owner"?'<span class="muted">скрыт</span>':'<input data-pin="'+u.id+'" value="'+esc(u.pin)+'" style="width:90px;padding:5px 8px;border:1px solid var(--line);background:var(--bg)" aria-label="PIN '+esc(u.name)+'">')+'</td><td>'+(u.role==="owner"?'<span class="muted">всегда</span>':'<label class="switch"><input type="checkbox" data-ucon="'+u.id+'"'+(u.contracts?' checked':'')+(session.role==="owner"?'':' disabled')+'> руководитель проекта</label>')+'</td><td>'+(u.role==="smm"?S.leads.filter(l=>l.manager===u.id).length:"—")+'</td><td>'+(u.role!=="owner"?'<button class="btn sm danger" data-act="delUser" data-id="'+u.id+'">Удалить</button>':'')+'</td></tr>').join("")+'</tbody></table></div>'+
+ '<div class="cardp"><div class="tbl-wrap"><table><thead><tr><th>Имя</th><th>Роль</th><th>PIN</th><th>Договоры</th><th>Объектов</th><th></th></tr></thead><tbody>'+S.users.map(u=>'<tr><td>'+esc(u.name)+'</td><td>'+rl[u.role]+'</td><td>'+(u.role==="owner"&&session.role!=="owner"?'<span class="muted">скрыт</span>':(TEAM_API?(u.id===session.id?'<button class="lnk2" data-act="tab" data-id="profile">сменить в профиле</button>':'<input data-pinset="'+u.id+'" type="password" inputmode="numeric" maxlength="6" placeholder="'+(u.hasPin?'задан · новый':'не задан')+'" autocomplete="new-password" style="width:120px;padding:5px 8px;border:1px solid var(--line);background:var(--bg)" aria-label="Новый PIN '+esc(u.name)+'">'):'<input data-pin="'+u.id+'" value="'+esc(u.pin)+'" style="width:90px;padding:5px 8px;border:1px solid var(--line);background:var(--bg)" aria-label="PIN '+esc(u.name)+'">'))+'</td><td>'+(u.role==="owner"?'<span class="muted">всегда</span>':'<label class="switch"><input type="checkbox" data-ucon="'+u.id+'"'+(u.contracts?' checked':'')+(session.role==="owner"?'':' disabled')+'> руководитель проекта</label>')+'</td><td>'+(u.role==="smm"?S.leads.filter(l=>l.manager===u.id).length:"—")+'</td><td>'+(u.role!=="owner"?'<button class="btn sm danger" data-act="delUser" data-id="'+u.id+'">Удалить</button>':'')+'</td></tr>').join("")+'</tbody></table></div>'+
  '<div class="toolbar" style="margin-top:16px"><input id="nu-name" placeholder="Имя (можно оставить пустым — впишет сам)" style="min-width:260px"><select id="nu-role"><option value="smm">SMM / менеджер</option><option value="staff">Сотрудник</option><option value="admin">Сисадмин</option></select><input id="nu-pin" placeholder="PIN" style="width:90px"><button class="btn sm" data-act="addUser">Добавить</button></div></div>'+
  '<div class="cardp"><h3>Что видит каждая роль</h3><div class="tbl-wrap"><table><thead><tr><th>Раздел</th><th>Владелец</th><th>Сисадмин</th><th>SMM и менеджеры</th><th>Сотрудники</th><th>Клиент</th></tr></thead><tbody>'+
  [["Активность и журнал действий","да","да","—","—","—"],["Аналитика: визиты, клики, поиск","да","да","да","—","—"],["Лиды и заявки","да","да","да","—","—"],["Телефоны клиентов","да","да",S.site.showContactsToManagers?"да":"нет (включается в настройках)","нет","—"],["Таблица статусов и папки Google Диска","да","да","да","да","—"],["Проекты клиентов: этапы, файлы, фото, чат","да","да","да","только статусы этапов","только свой проект"],["Оплаты клиентов","отмечает","отмечает","только просмотр","нет","только свои"],["Реклама и ссылки","да","да","да","—","—"],["Редактор сайта","да","да","нет","—","—"],["Команда и доступы","да","да, кроме PIN владельца","нет","нет","—"]].map(r=>'<tr>'+r.map((c,i)=>i?'<td>'+c+'</td>':'<td><b>'+c+'</b></td>').join("")+'</tr>').join("")+'</tbody></table></div></div>';
@@ -1821,8 +1832,11 @@ document.addEventListener("click",e=>{
    const url=baseUrl()+"#ref-"+c;
    document.getElementById("refout").innerHTML='<div class="ref-out">'+esc(url)+'</div><button class="btn sm ghost" style="margin-top:8px" data-act="copy" data-url="'+esc(url)+'">Скопировать ссылку</button><p class="muted" style="font-size:13px">Или назовите код <b>'+esc(c)+'</b> другу: его можно ввести в поле промокода.</p>';break}
   case "copy":copy(a.dataset.url);break;
+  case "pinForceSave":{const v=(document.getElementById("pff-pin").value||"").trim(),v2=(document.getElementById("pff-pin2").value||"").trim(),er=document.getElementById("pff-err");
+   if(!/^\d{4,6}$/.test(v)){er.innerHTML='<p class="err">PIN — от 4 до 6 цифр</p>';break}if(v!==v2){er.innerHTML='<p class="err">PIN не совпадают</p>';break}
+   a.disabled=true;teamApi("setpin",{pin:v}).then(j=>{a.disabled=false;if(!j.ok){er.innerHTML='<p class="err">'+esc(j.err||"Не удалось сохранить")+'</p>';return}session.must=false;setSession(session);layer.innerHTML="";toast("PIN сохранён — действует на всех устройствах")});break}
   case "lrole":loginRole=id;renderLogin();break;
-  case "logout":setSession(null);panelTab=null;projOpen=null;projNewOpen=false;go("login");break;
+  case "logout":if(TEAM_API&&session&&session.token)teamApi("logout");setSession(null);panelTab=null;projOpen=null;projNewOpen=false;go("login");break;
   case "tab":panelTab=id;if(id==="projects"){projOpen=null;projNewOpen=false}renderPanel();window.scrollTo(0,0);break;
   case "lead":openLead(id);break;
   case "proj":openProject(id);break;
@@ -1846,8 +1860,9 @@ document.addEventListener("click",e=>{
   case "addLink":{const src=document.getElementById("nl-src").value,n=document.getElementById("nl-name").value.trim()||SOURCES[src];
    const ex=S.links.find(l=>l.id===src);if(ex){ex.name=n}else S.links.push({id:src,name:n,clicks:0});save();renderPanel();toast("Ссылка готова");break}
   case "addUser":{const n=document.getElementById("nu-name").value.trim(),p=document.getElementById("nu-pin").value.trim(),rr=document.getElementById("nu-role").value;if(!/^\d{4,6}$/.test(p)){toast("Укажите PIN из 4–6 цифр");break}
+   if(TEAM_API){teamApi("save",{user:{id:uid(),role:rr,first:n,title:""},pin:p}).then(j=>{if(!j.ok){toast(j.err||"Не удалось добавить");return}teamMerge(j.users);audit("добавил сотрудника "+n);save();renderPanel();toast("Сотрудник добавлен. При первом входе он задаст свой PIN")});break}
    const nu={id:uid(),role:rr,first:n,title:"",pin:p};nu.name=composeName(nu);S.users.push(nu);audit("добавил сотрудника "+n);save();renderPanel();toast("Сотрудник добавлен");break}
-  case "delUser":S.users=S.users.filter(u=>u.id!==id);S.leads.forEach(l=>{if(l.manager===id)l.manager=""});save();renderPanel();break;
+  case "delUser":if(TEAM_API){teamApi("del",{id}).then(j=>{if(!j.ok){toast(j.err||"Не удалось удалить");return}teamMerge(j.users);S.leads.forEach(l=>{if(l.manager===id)l.manager=""});save();renderPanel()});break}S.users=S.users.filter(u=>u.id!==id);S.leads.forEach(l=>{if(l.manager===id)l.manager=""});save();renderPanel();break;
   case "reset":S=seed();save();renderPanel();toast("Демо-данные восстановлены");break;
  }
 });
@@ -1855,6 +1870,9 @@ document.addEventListener("submit",e=>{
  const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();
  const kind=f.dataset.form;
  if(kind==="inline"||kind==="modal"){submitLead(f,kind);return}
+ if(kind==="login"&&TEAM_API){const pin=String(new FormData(f).get("pin")||"").trim(),btn=f.querySelector("button[type=submit],button:not([type])"),le=document.getElementById("lerr");if(btn)btn.disabled=true;if(le)le.innerHTML='<p class="muted">Проверяем…</p>';
+  teamApi("login",{role:loginRole,pin}).then(j=>{if(btn)btn.disabled=false;if(!j.ok){if(le)le.innerHTML='<p class="err">'+esc(j.err||"Неверный PIN")+'</p>';return}
+   teamMerge(j.users);const u=S.users.find(x=>x.id===j.user.id);setSession({id:u.id,role:u.role,name:u.name,token:j.token,must:!!j.must});panelTab=null;feedAdd("staff",u.name+": вход в кабинет");save();go(roleRoute(u.role))});return}
  if(kind==="login"){const pin=new FormData(f).get("pin");const u=S.users.find(x=>(x.role===loginRole||(loginRole==="smm"&&x.role==="manager"))&&x.pin===pin);
   if(!u){document.getElementById("lerr").innerHTML='<p class="err">Неверный PIN для этой роли. Проверьте код и выбранную роль.</p>';return}
   setSession({id:u.id,role:u.role,name:u.name});panelTab=null;feedAdd("staff",u.name+": вход в кабинет");save();go(roleRoute(u.role));return}
@@ -2292,14 +2310,14 @@ function pCheats(){const L=S.site.cheats||(S.site.cheats=[]);const boss=isBoss()
 }
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="ch-f"){const f=t.files[0],el=document.getElementById("ch-sel");if(!el)return;if(!f){el.textContent="Файл не выбран";return}el.textContent=(f.size>CHEAT_MAX?"Слишком большой: ":"Выбран: ")+f.name+" · "+fsize(f.size)+(f.size>CHEAT_MAX?" — максимум 5 МБ":"");el.style.color=f.size>CHEAT_MAX?"#c0492f":""}});
 document.addEventListener("input",e=>{const t=e.target;
- if(t.dataset.prof){const u=me();if(!u)return;u[t.dataset.prof]=t.value;u.name=composeName(u);session.name=u.name;setSession(session);save();const pv=document.getElementById("pf-preview");if(pv)pv.textContent=u.name;const w=document.querySelector(".side .who b");if(w)w.textContent=u.name}
+ if(t.dataset.prof){const u=me();if(!u)return;u[t.dataset.prof]=t.value;u.name=composeName(u);session.name=u.name;setSession(session);save();if(TEAM_API){clearTimeout(window._profT);window._profT=setTimeout(()=>teamApi("profile",{first:u.first||"",title:u.title||""}),700)}const pv=document.getElementById("pf-preview");if(pv)pv.textContent=u.name;const w=document.querySelector(".side .who b");if(w)w.textContent=u.name}
  else if(t.dataset.pkey){const p=S.projects.find(x=>x.id===t.dataset.pkey);if(!p)return;const v=t.value.trim();const hint=document.getElementById("pkey-hint");
   if(!v){if(hint){hint.textContent="Кодовое имя обязательно";hint.style.color="#c0492f"}return}
   if(keyTaken(v,p.id)){if(hint){hint.textContent="Такое кодовое имя уже есть у другого объекта";hint.style.color="#c0492f"}return}
   p.key=v;if(hint){hint.textContent="Сохранено. Это имя видят все в команде.";hint.style.color=""}save();auditSoon("кодовое имя объекта → «"+v+"»")}
 });
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act,id=a.dataset.id;
- if(act==="pinSave"){const u=me(),v=(document.getElementById("pf-pin").value||"").trim();if(!/^\d{4,6}$/.test(v)){toast("PIN — от 4 до 6 цифр");return}if(S.users.some(x=>x.id!==u.id&&x.role===u.role&&x.pin===v)){toast("Такой PIN уже занят, выберите другой");return}u.pin=v;save();document.getElementById("pf-pin").value="";toast("PIN изменён")}
+ if(act==="pinSave"){const u=me(),v=(document.getElementById("pf-pin").value||"").trim();if(!/^\d{4,6}$/.test(v)){toast("PIN — от 4 до 6 цифр");return}if(TEAM_API){teamApi("setpin",{pin:v}).then(j=>{if(j.ok){document.getElementById("pf-pin").value="";toast("PIN изменён — действует на всех устройствах")}else toast(j.err||"Не удалось сменить PIN")});return}if(S.users.some(x=>x.id!==u.id&&x.role===u.role&&x.pin===v)){toast("Такой PIN уже занят, выберите другой");return}u.pin=v;save();document.getElementById("pf-pin").value="";toast("PIN изменён")}
  else if(act==="cheatAdd"){const fi=document.getElementById("ch-f"),f=fi&&fi.files[0];let n=document.getElementById("ch-n").value.trim();const url=document.getElementById("ch-u").value.trim();
   if(!f&&!url){toast("Выберите файл или вставьте ссылку");return}
   if(url&&!/^https?:\/\//i.test(url)){toast("Ссылка должна начинаться с https://");return}
@@ -2349,7 +2367,9 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   wipeArmed=false;S.leads=[];S.projects=[];S.feed=[];S.stats={days:{},search:{g:{},y:{}},projs:{},queries:[]};S.campaigns=[];S.refs=[];S.links=[];S.visits=0;S.site.cheats=[];S.site.reviews=(S.site.reviews||[]).filter(r=>r.status==="published");
   audit("очистил демо-данные перед запуском");save();renderPanel();toast("Демо-данные удалены. Платформа чистая.")}
 });
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ucon){const u=S.users.find(x=>x.id===t.dataset.ucon);if(u){u.contracts=t.checked;audit((t.checked?"дал доступ к договорам: ":"закрыл доступ к договорам: ")+u.name);save()}}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pinset){const v=t.value.trim(),id=t.dataset.pinset;if(!v)return;if(!/^\d{4,6}$/.test(v)){toast("PIN — от 4 до 6 цифр");return}t.disabled=true;teamApi("save",{user:{id},pin:v}).then(j=>{t.disabled=false;t.value="";if(!j.ok){toast(j.err||"Не удалось задать PIN");return}teamMerge(j.users);renderPanel();toast("PIN задан. При первом входе сотрудник сменит его на свой")});return}
+ if(t.dataset.ucon&&TEAM_API){const id=t.dataset.ucon,c=t.checked;teamApi("save",{user:{id,contracts:c}}).then(j=>{if(!j.ok){toast(j.err||"Не удалось сохранить");t.checked=!c;return}teamMerge(j.users);const u=S.users.find(x=>x.id===id);audit((c?"дал доступ к договорам: ":"закрыл доступ к договорам: ")+(u?u.name:""));save()});return}
+ if(t.dataset.ucon){const u=S.users.find(x=>x.id===t.dataset.ucon);if(u){u.contracts=t.checked;audit((t.checked?"дал доступ к договорам: ":"закрыл доступ к договорам: ")+u.name);save()}}});
 
 
 /* ================= СМЕТА И МАТЕРИАЛЫ ПО ПРОЕКТУ ================= */
