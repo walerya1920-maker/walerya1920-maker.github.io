@@ -320,12 +320,13 @@ body.client{background:var(--bg);color:var(--ink)}
 .pr-cap b{display:block;font-size:17px;font-weight:600}
 .pr-cap span{font-size:13px;color:var(--muted)}
 .pr-cap:hover span{color:var(--brass)}
+.pr-nav{display:flex;align-items:center;gap:14px}.pr-arr{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;transition:border-color .2s,color .2s}.pr-arr:hover{border-color:var(--brass);color:var(--brass)}.pr-cnt{font-size:13px;color:var(--muted);letter-spacing:.08em;min-width:52px;text-align:center}.pr-cnt b{color:inherit;font-weight:600}
 .pr-dots{display:flex;gap:8px}
 .pr-dot{width:56px;height:3px;border:0;padding:0;background:var(--line);position:relative;cursor:pointer;overflow:hidden}
 .pr-dot::before{content:"";position:absolute;inset:-8px 0}
 .pr-dot i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brass);transition:width 1s linear}
 .pr-dot.done i{width:100%}
-@media (max-width:760px){.pr-slide{grid-template-columns:1fr 1fr;height:auto;gap:10px}.pr-v{grid-column:1/-1;aspect-ratio:9/16;max-height:66vh;width:min(100%,calc(66vh*9/16));justify-self:center}.pr-r{aspect-ratio:4/5}}
+@media (max-width:760px){.pr-nav{width:100%;justify-content:space-between}.pr-slide{grid-template-columns:1fr 1fr;height:auto;gap:10px}.pr-v{grid-column:1/-1;aspect-ratio:9/16;max-height:66vh;width:min(100%,calc(66vh*9/16));justify-self:center}.pr-r{aspect-ratio:4/5}}
 .styles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
 .styles .chip{cursor:default;font-weight:500}
 .about-pic{aspect-ratio:4/3.4;overflow:hidden}
@@ -1317,7 +1318,7 @@ function secBA(){const L=BA_SLIDES,one=L.length<2;if(prI>=L.length)prI=0;
  return '<section class="block" id="s-ba"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">До и после</div><h2>Проект = реальность</h2></div><span class="muted">Самые последние наши объекты</span></div>'+
  '<div class="pr" id="pr">'+L.map((v,i)=>'<div class="pr-slide'+(i===prI?' on':'')+'" data-i="'+i+'"><figure class="pr-v"><video '+(i===prI?'src':'data-src')+'="'+v.video+'" poster="'+v.poster+'" muted playsinline preload="'+(i===prI?'metadata':'none')+'"'+(one?' loop':'')+' aria-label="Видео: проект и реальность, '+esc(v.title)+'"></video><span class="pr-tag">'+esc(v.tag||"Реальность")+'</span>'+(v.mute?'':'<button class="pr-snd" data-act="prSound" aria-label="Звук">'+prSndIco()+'</button>')+'</figure>'+col(v.a,'')+col(v.b,' pr-b')+'</div>').join("")+
  '<div class="pr-foot">'+L.map((v,i)=>'<button class="pr-cap'+(i===prI?' on':'')+'" data-act="proj" data-id="'+v.proj+'"><b>'+esc(v.title)+'</b><span>'+esc(v.meta)+' · смотреть проект →</span></button>').join("")+
- (one?'':'<div class="pr-dots">'+L.map((v,i)=>'<button class="pr-dot'+(i<prI?' done':'')+(i===prI?' on':'')+'" data-act="prGo" data-id="'+i+'" aria-label="'+esc(v.title)+'"><i></i></button>').join("")+'</div>')+
+ (one?'':'<div class="pr-nav"><button class="pr-arr" data-act="prStep" data-id="-1" aria-label="Предыдущий объект"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pr-dots">'+L.map((v,i)=>'<button class="pr-dot'+(i<prI?' done':'')+(i===prI?' on':'')+'" data-act="prGo" data-id="'+i+'" aria-label="'+esc(v.title)+'"><i></i></button>').join("")+'</div><span class="pr-cnt"><b>'+String(prI+1).padStart(2,"0")+'</b> / '+String(L.length).padStart(2,"0")+'</span><button class="pr-arr" data-act="prStep" data-id="1" aria-label="Следующий объект"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button></div>')+
  '</div></div></div></section>'}
 function prSndIco(){return prMuted?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>'}
 function prVid(){return document.querySelector("#pr .pr-slide.on video")}
@@ -1325,11 +1326,14 @@ function prGo(i){const r=document.getElementById("pr");if(!r)return;const n=BA_S
  r.querySelectorAll("video").forEach(v=>{v.pause()});prI=i;prTick=0;
  r.querySelectorAll(".pr-slide").forEach(sl=>sl.classList.toggle("on",+sl.dataset.i===i));
  r.querySelectorAll(".pr-cap").forEach((c,k)=>c.classList.toggle("on",k===i));
+ const cn=r.querySelector(".pr-cnt b");if(cn)cn.textContent=String(i+1).padStart(2,"0");
  r.querySelectorAll(".pr-dot").forEach((d,k)=>{d.classList.toggle("on",k===i);d.classList.toggle("done",k<i);const b=d.querySelector("i");if(b)b.style.width=k<i?"100%":"0"});
  prPlay()}
 function prPlay(){const v=prVid();if(!v)return;if(v.dataset.src&&!v.getAttribute("src")){v.src=v.dataset.src;v.preload="auto"}v.muted=prMuted;
  if(!v.prBound){v.prBound=1;v.addEventListener("ended",()=>{if(BA_SLIDES.length>1)prGo(prI+1)})}
  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
+(()=>{let x0=null,y0=0;document.addEventListener("touchstart",e=>{const s=e.target.closest&&e.target.closest("#pr .pr-slide");if(!s||BA_SLIDES.length<2){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ document.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)prGo(prI+(dx<0?1:-1))},{passive:true})})();
 function prSound(){prMuted=!prMuted;const v=prVid();if(v){v.muted=prMuted;if(!prMuted){v.play().catch(()=>{})}}document.querySelectorAll("#pr .pr-snd").forEach(b=>{b.innerHTML=prSndIco();b.classList.toggle("act",!prMuted)})}
 setInterval(()=>{const r=document.getElementById("pr");if(!r)return;const v=prVid();const b=r.getBoundingClientRect(),vis=b.bottom>60&&b.top<window.innerHeight-60&&!document.hidden;
  if(v){if(!vis&&!v.paused)v.pause();else if(vis&&v.paused&&!v.ended)prPlay()}
@@ -1494,7 +1498,7 @@ function renderClient(){
  if(pg==="home"){
   body=hero2()+intro2()+
   (banner?'<div class="wrap"><div class="promo-banner"><div><h3>'+esc(banner.title)+'</h3><p>'+esc(banner.text)+(banner.promo?' Промокод <span class="code">'+esc(banner.promo)+'</span>':'')+'</p></div><button class="btn" data-act="campClick" data-id="'+banner.id+'">'+esc(banner.cta)+'</button></div></div>':'')+
-  (sec.portfolio?secPortfolio(true):'')+(sec.calc?secCalc():'')+(sec.prices?secPrices():'')+(sec.beforeafter?secBA():'')+(sec.dirs?secDirs():'')+secGeo()+(sec.reviews?reviewsHTML():'')+(sec.ref?secRef():'')+secFaq(6)+secCta()+
+  (sec.beforeafter?secBA():'')+(sec.portfolio?secPortfolio(true):'')+(sec.calc?secCalc():'')+(sec.prices?secPrices():'')+(sec.dirs?secDirs():'')+secGeo()+(sec.reviews?reviewsHTML():'')+(sec.ref?secRef():'')+secFaq(6)+secCta()+
   (sec.seo?'<section class="block alt seo"><div class="wrap"><h2 style="margin-bottom:14px">Дизайн интерьера в Алматы, Атырау, Астане и онлайн</h2><p>'+esc(s.seoText)+'</p></div></section>':'');
  } else if(pg==="portfolio"){
   body=pageHead(["Портфолио","Наши проекты"],"Интерьеры квартир и домов, коммерческие пространства и экстерьеры. Нажмите на проект, чтобы открыть галерею.")+secPortfolio(false)+(sec.beforeafter?secBA():'')+secCta();
@@ -1844,6 +1848,7 @@ document.addEventListener("click",e=>{
   case "proj":openProject(id);break;
   case "prSound":prSound();break;
   case "prGo":prGo(+id);break;
+  case "prStep":prGo(prI+(+id));break;
   case "upPort":{const a2=S.site.portfolio,i2=a2.findIndex(p=>p.id===id);if(i2>0){[a2[i2-1],a2[i2]]=[a2[i2],a2[i2-1]];save();renderPanel()}break}
   case "takeLead":{const l=S.leads.find(x=>x.id===id);l.manager=session.id;audit("взял(а) заявку "+l.name);if(l.status==="new")l.status="contact";l.notes.push({t:"Заявку взял в работу",by:session.name,d:new Date().toISOString()});save();renderPanel();openLead(id);break}
   case "addNote":{const t=document.getElementById("d-note").value.trim();if(!t)break;const l=S.leads.find(x=>x.id===id);l.notes.push({t,by:session.name,d:new Date().toISOString()});audit("запись по заявке "+l.name+": "+t);save();openLead(id);toast("Запись добавлена");break}
