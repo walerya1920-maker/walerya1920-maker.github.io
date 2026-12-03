@@ -984,7 +984,7 @@ img,video{max-width:100%}
 <li>Комплектация — 150 000 ₸: смета и подбор материалов.</li>
 </ul>
 <h2>Портфолио</h2>
-<p>Квартиры и дома: ЖК Rams Signature, ЖК Bes Tulga, ЖК Dream City, ЖК Mega Towers, ЖК Forum Plus, ЖК Rams Sayakhat, ЖК Aqzam, ЖК Green City, ЖК Zhaiyk, частный дом. Коммерческие интерьеры: рестораны, кофейни, банкетный зал, бар, офисы, детский сад, банный комплекс, кондитерская, жилые комплексы в России и Ташкенте.</p>
+<p>Квартиры и дома: ЖК Seifullin, ЖК Rams Signature, ЖК Bes Tulga, ЖК Dream City, ЖК Mega Towers, ЖК Forum Plus, ЖК Rams Sayakhat, ЖК Aqzam, ЖК Green City, ЖК Zhaiyk, частный дом. Коммерческие интерьеры: рестораны, кофейни, банкетный зал, бар, офисы, детский сад, банный комплекс, кондитерская, жилые комплексы в России и Ташкенте.</p>
 <h2>Как мы работаем</h2>
 <ol>
 <li>Заявка и консультация дизайнера, ориентир по стоимости.</li>
@@ -1042,7 +1042,7 @@ function seed(){
   stats:{projects:100,styles:20,cities:3},
   sections:{portfolio:true,prices:true,calc:true,process:true,beforeafter:true,reviews:true,dirs:true,about:true,ref:true,seo:true},
   videos:[
-   {id:"vbt1",title:"Отзыв клиента · ЖК Бес Тулга",object:"Дизайн и реализация · 89 м²",file:"video/bestulga-review.mp4",url:"",date:"2026-11-27",cover:"video/bestulga-review.jpg"},
+   {id:"vsf1",title:"Отзыв клиента · ЖК Сейфуллин",object:"Дизайн и реализация · 70 м²",file:"video/seifullin-review.mp4",url:"",date:"2026-11-30",cover:"video/seifullin-review.jpg"},{id:"vbt1",title:"Отзыв клиента · ЖК Бес Тулга",object:"Дизайн и реализация · 89 м²",file:"video/bestulga-review.mp4",url:"",date:"2026-11-27",cover:"video/bestulga-review.jpg"},
    {id:"v1",title:"Ритм и пропорции",object:"",url:"https://www.instagram.com/parametric_int/reel/DeL_F1monKV/",date:"2026-10-07",cover:"img/v1.jpg"},
    {id:"v2",title:"Тихая роскошь",object:"",url:"https://www.instagram.com/parametric_int/reel/Ddl-O9KoIYr/",date:"2026-09-22",cover:"img/v2.jpg"},
    {id:"v3",title:"Гостевая спальня",object:"",url:"https://www.instagram.com/parametric_int/reel/DdCEIyApK_k/",date:"2026-09-08",cover:"img/v3.jpg"},
@@ -1075,6 +1075,7 @@ function seed(){
    {"id": "complect", "name": "Комплектация", "sub": "Разовая услуга: смета и подбор материала. При авторском сопровождении — в подарок", "price": 150000, "unit": "fixed", "img": "img/dream-2.jpg", "includes": "", "term": "", "pay": "", "items": ["Смета на отделочные материалы и мебель по проекту", "Подбор материала под проект и бюджет"], "bonus": "", "group": "design"},
    {"id": "real", "name": "Реализация", "hot": true, "sub": "Ремонт под ВАШ бюджет", "price": 55000, "unit": "m2", "img": "img/ba-2.jpg", "includes": "", "term": "от 3 месяцев — весь ремонт под ключ", "pay": "", "items": ["Разводка черновой сантехники и электрики", "Укладка ламината", "Установка чистовой сантехники (наружный монтаж)", "Установка тёплого пола", "Установка чистовой электрики", "Поклейка обоев", "Контроль мебельного проекта", "Проверка счетов и контроль поставки материалов", "Фото- и видеоотчёты о ходе работ", "Чистовой материал и мебель считаются отдельно, после дизайн-проекта (ориентир от 90 000 ₸/м²)"], "bonus": "Исполнительная схема расположения проводов и труб после ремонта — на будущее вы будете знать, где проходят коммуникации и где можно сверлить. Плюс индивидуальный мини-презент от студии", "group": "build", "deal": "Скидка 70% на авторское сопровождение при заказе реализации — до 30.12.2026"}],
   portfolio:[
+   proj("seifullin70","Seifullin","flat","Soft Minimalism",10,70),
    proj("sig81","Rams Signature","flat","Retro Art Deco",8,81),
    proj("sig82","Rams Signature","flat","Provence",8,82),
    proj("house300","Dom","house","Korean Prime Era",8,300),
@@ -1147,7 +1148,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));memoryOnly=false
 S=load()||seed();
 if(!S.demoWiped){cleanDemo(S);save()}
 /* синхронизируем витрину портфолио с кодом: добавляем новые проекты из seed, не трогая остальные данные */
-{const _sd=seed();const _have=new Set((S.site&&S.site.portfolio||[]).map(p=>p.id));(_sd.site.portfolio||[]).forEach(p=>{if(!_have.has(p.id))S.site.portfolio.push(p)});const _hv=new Set((S.site.videos||[]).map(v=>v.id));(_sd.site.videos||[]).slice().reverse().forEach(v=>{if(!_hv.has(v.id))(S.site.videos=S.site.videos||[]).unshift(v)});const _hr=new Set((S.site.reviews||[]).map(r=>r.id));(_sd.site.reviews||[]).forEach(r=>{S.site.reviews=S.site.reviews||[];if(!_hr.has(r.id))S.site.reviews.push(r);else if(r.chat){const k=S.site.reviews.findIndex(x=>x.id===r.id);S.site.reviews[k]=r}});}
+{const _sd=seed();const _have=new Set((S.site&&S.site.portfolio||[]).map(p=>p.id));(_sd.site.portfolio||[]).forEach((p,k)=>{if(!_have.has(p.id))S.site.portfolio.splice(Math.min(k,S.site.portfolio.length),0,p)});const _hv=new Set((S.site.videos||[]).map(v=>v.id));(_sd.site.videos||[]).slice().reverse().forEach(v=>{if(!_hv.has(v.id))(S.site.videos=S.site.videos||[]).unshift(v)});const _hr=new Set((S.site.reviews||[]).map(r=>r.id));(_sd.site.reviews||[]).forEach(r=>{S.site.reviews=S.site.reviews||[];if(!_hr.has(r.id))S.site.reviews.push(r);else if(r.chat){const k=S.site.reviews.findIndex(x=>x.id===r.id);S.site.reviews[k]=r}});}
 let session=null;try{const s=sessionStorage.getItem(KEY+"-s");if(s)session=JSON.parse(s)}catch(e){}
 function setSession(v){session=v;try{v?sessionStorage.setItem(KEY+"-s",JSON.stringify(v)):sessionStorage.removeItem(KEY+"-s")}catch(e){}}
 /* общий вход команды: PIN хранятся на сервере сайта (Hoster.KZ), одинаковы на всех устройствах */
@@ -1307,13 +1308,14 @@ function secCalc(){
  (sel.plan&&sel.home?'<li class="disc-li">Планировка в пакете с хоумстейджем — 2 500 ₸/м²</li>':'')+(sel.super&&sel.real&&promoOn()?'<li class="disc-li">−70% на авторское сопровождение при заказе реализации, до 30.12.2026</li>':'')+(tierIdx(clientState.calcArea)>0&&c.rows.some(r=>r.up<r.p.price&&r.p.unit==="m2"&&!(r.p.id==="plan"&&sel.home))?'<li class="disc-li">Применена скидка от площади −'+Math.round(tiers()[tierIdx(clientState.calcArea)].pct)+'%</li>':'')+(c.ny?'<li class="disc-li">Новогодняя акция, промокод '+NY.code+': −'+NY.pct+'% на услуги = −'+money(c.ny)+'</li>':(nyOn()&&c.rows.length?'<li class="disc-li">Введите промокод '+NY.code+' — ещё −'+NY.pct+'% на все услуги до 15 января</li>':''))+(c.fin?'<li class="mat-li">Чистовой материал и мебель: ≈ '+money(c.fin)+' <small>(ориентир от 90 000 ₸/м², точно — после дизайн-проекта)</small></li>':'')+(c.mat?'<li class="mat-li">Материалы, '+esc(c.mat.label.toLowerCase())+': ≈ '+money(c.mat.sum)+' <small>(ориентир '+money(c.mat.base)+' на 55 м²)</small></li>':(sel.real?'':'<li class="muted-li">Материалы считаются при выборе реализации</li>'))+'<li>'+esc(clientState.calcType)+', '+clientState.calcArea+' м². Точную смету пришлём после обмера</li></ul><button class="btn" data-act="openForm" data-from="calc">Получить точный расчёт</button></div></div></div></section>';
 }
 const BA_SLIDES=[
+ {video:"video/seifullin-before.mp4",poster:"video/seifullin-before.jpg",tag:"До ремонта",mute:true,proj:"seifullin70",title:"ЖК Сейфуллин",meta:"70 м² · Soft Minimalism · дизайн и реализация",a:["img/seifullin70-4.jpg","img/seifullin70-6.jpg","img/seifullin70-9.jpg"],b:["img/seifullin70-7.jpg","img/seifullin70-10.jpg","img/seifullin70-2.jpg"]},
  {video:"video/bestulga-project-reality.mp4",poster:"video/bestulga-project-reality.jpg",proj:"bestulga90",title:"ЖК Бес Тулга",meta:"90 м² · Warm Minimalism",a:["img/bestulga90-3.jpg","img/bestulga90-6.jpg","img/bestulga90-2.jpg"],b:["img/bestulga90-4.jpg","img/bestulga90-8.jpg","img/bestulga90-5.jpg"]}
 ];
 let prI=0,prTick=0,prMuted=true;
 function secBA(){const L=BA_SLIDES,one=L.length<2;if(prI>=L.length)prI=0;
  const col=(arr,cls)=>'<figure class="pr-r'+cls+'">'+arr.map((u,k)=>'<img src="'+u+'" alt="3D-визуализация проекта" loading="lazy"'+(k?'':' class="on"')+'>').join("")+'<span class="pr-tag">3D-проект</span></figure>';
  return '<section class="block" id="s-ba"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">До и после</div><h2>Проект = реальность</h2></div><span class="muted">Самые последние наши объекты</span></div>'+
- '<div class="pr" id="pr">'+L.map((v,i)=>'<div class="pr-slide'+(i===prI?' on':'')+'" data-i="'+i+'"><figure class="pr-v"><video '+(i===prI?'src':'data-src')+'="'+v.video+'" poster="'+v.poster+'" muted playsinline preload="'+(i===prI?'metadata':'none')+'"'+(one?' loop':'')+' aria-label="Видео: проект и реальность, '+esc(v.title)+'"></video><span class="pr-tag">Реальность</span><button class="pr-snd" data-act="prSound" aria-label="Звук">'+prSndIco()+'</button></figure>'+col(v.a,'')+col(v.b,' pr-b')+'</div>').join("")+
+ '<div class="pr" id="pr">'+L.map((v,i)=>'<div class="pr-slide'+(i===prI?' on':'')+'" data-i="'+i+'"><figure class="pr-v"><video '+(i===prI?'src':'data-src')+'="'+v.video+'" poster="'+v.poster+'" muted playsinline preload="'+(i===prI?'metadata':'none')+'"'+(one?' loop':'')+' aria-label="Видео: проект и реальность, '+esc(v.title)+'"></video><span class="pr-tag">'+esc(v.tag||"Реальность")+'</span>'+(v.mute?'':'<button class="pr-snd" data-act="prSound" aria-label="Звук">'+prSndIco()+'</button>')+'</figure>'+col(v.a,'')+col(v.b,' pr-b')+'</div>').join("")+
  '<div class="pr-foot">'+L.map((v,i)=>'<button class="pr-cap'+(i===prI?' on':'')+'" data-act="proj" data-id="'+v.proj+'"><b>'+esc(v.title)+'</b><span>'+esc(v.meta)+' · смотреть проект →</span></button>').join("")+
  (one?'':'<div class="pr-dots">'+L.map((v,i)=>'<button class="pr-dot'+(i<prI?' done':'')+(i===prI?' on':'')+'" data-act="prGo" data-id="'+i+'" aria-label="'+esc(v.title)+'"><i></i></button>').join("")+'</div>')+
  '</div></div></div></section>'}
@@ -1344,8 +1346,8 @@ function secGeo(){const s=S.site;return '<section class="block" id="s-geo"><div 
  '<div class="geo-card"><span class="geo-k">Очно</span><b>'+esc(s.geoOffline)+'</b><p>Выезжаем на замеры, ведём авторское сопровождение и реализацию на объекте.</p></div>'+
  '<div class="geo-card"><span class="geo-k">Удалённо</span><b>'+esc(s.geoRemote)+'</b><p>Планировки, 2D и дизайн-проекты онлайн: работаем по вашим замерам, обсуждаем проект на созвонах, чертежи и визуализации присылаем в электронном виде.</p></div></div></div></section>'}
 let heroIdx=0,heroPaused=false;
-const HD_W={"hd3-sig81":1920,"hd3-dream-k":2000,"hd3-dom300":1920,"hd3-forum-k":1920,"hd3-sig82":1920,"hd3-dream-b":2000,"hd3-sig81-k":1920,"hd3-bestulga":2250};
-const HERO_HD=[["sig81","hd3-sig81"],["dreamcity","hd3-dream-k"],["house300","hd3-dom300"],["forum70","hd3-forum-k"],["sig82","hd3-sig82"],["dreamcity","hd3-dream-b"],["sig81","hd3-sig81-k"],["bestulga90","hd3-bestulga"]];
+const HD_W={"hd3-seifullin":2200,"hd3-sig81":1920,"hd3-dream-k":2000,"hd3-dom300":1920,"hd3-forum-k":1920,"hd3-sig82":1920,"hd3-dream-b":2000,"hd3-sig81-k":1920,"hd3-bestulga":2250};
+const HERO_HD=[["seifullin70","hd3-seifullin"],["sig81","hd3-sig81"],["dreamcity","hd3-dream-k"],["house300","hd3-dom300"],["forum70","hd3-forum-k"],["sig82","hd3-sig82"],["dreamcity","hd3-dream-b"],["sig81","hd3-sig81-k"],["bestulga90","hd3-bestulga"]];
 function heroSlides(){const out=HERO_HD.map(h=>{const p=S.site.portfolio.find(x=>x.id===h[0]);return p?Object.assign({},p,{hd:"img/"+h[1]+".jpg"}):null}).filter(Boolean);return out.length?out:S.site.portfolio.filter(p=>p.img).slice(0,10)}
 function slideSrc(p){return p.hd||(p.id==="aqzam"?"img/hero.jpg":p.img)}
 function heroSlidesHTML(){
